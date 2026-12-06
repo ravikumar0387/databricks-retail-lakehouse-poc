@@ -1,0 +1,5 @@
+customer_id,customer_name,email,city,state,created_date
+C001,Asha Patel,asha@example.test,Dallas,TX,2025-01-03
+C002,Jordan Lee,jordan@example.test,Plano,TX,2025-02-12
+C003,Morgan Reed,morgan@example.test,Frisco,TX,2025-03-09
+C004,Taylor Smith,taylor@example.test,Irving,TX,2025-04-18

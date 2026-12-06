@@ -1,0 +1,12 @@
+order_id,customer_id,product_id,order_date,quantity,unit_price,status
+O1001,C001,P101,2025-05-01,2,24.99,Completed
+O1002,C002,P102,2025-05-02,1,49.50,Completed
+O1003,C003,P103,2025-05-03,3,32.00,Completed
+O1004,C001,P104,2025-05-04,4,8.75,Completed
+O1005,C004,P101,2025-05-05,1,24.99,Returned
+O1006,C002,P103,2025-05-06,2,32.00,Completed
+O1007,C003,P102,2025-05-07,1,49.50,Completed
+O1007,C003,P102,2025-05-07,1,49.50,Completed
+O1008,C999,P104,2025-05-08,2,8.75,Completed
+O1009,C001,P101,bad-date,1,24.99,Completed
+O1010,C004,P104,2025-05-10,-1,8.75,Completed
