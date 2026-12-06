@@ -15,8 +15,8 @@ cases; do not fix them in the raw files.
 
 | Order | Defect | Rule | Handled by local pipeline today? |
 |-------|--------|------|----------------------------------|
-| O1007 | Exact duplicate row | order_id unique | Yes: second copy dropped by dedupe |
-| O1008 | Customer `C999` not in customers.csv | customer_id → customers | **No: accepted (gap)** |
+| O1007 | Exact duplicate row | order_id unique | Yes: second copy quarantined `duplicate_order_id` |
+| O1008 | Customer `C999` not in customers.csv | customer_id → customers | Yes: rejected `unknown_customer_id` |
 | O1009 | `order_date` = `bad-date` | ISO date | Yes: rejected `invalid_order_date` |
 | O1010 | `quantity` = -1 | quantity > 0 | Yes: rejected `quantity_must_be_positive` |
 
@@ -32,14 +32,13 @@ Other observations:
 |-------|-------|
 | Raw rows | 11 |
 | After dedupe | 10 (1 duplicate removed) |
-| Accepted | 8 (includes orphan O1008) |
-| Rejected | 2 (O1009, O1010) |
+| Accepted | 7 |
+| Rejected | 3 (O1008, O1009, O1010) |
 
-Check: 11 raw = 8 accepted + 2 rejected + 1 duplicate.
-
-**Expected once referential checks are built:** 7 accepted, 3 rejected (adding O1008 with an
-orphan-customer reason code).
+Check: 11 raw = 7 accepted + 3 rejected + 1 duplicate (asserted in `tests/test_pipeline.py`).
 
 ## Databricks SQL (`sql/01_bronze_silver_gold.sql`)
-Same date, quantity and price filters plus `SELECT DISTINCT`, so it would also accept O1008.
-Rejected rows are filtered out rather than quarantined. Not yet run on Databricks.
+Same rules and reason codes as the Python pipeline, including the customer/product checks.
+Rejected and duplicate rows go to `silver_orders_quarantine`; a reconciliation query at the end of
+the file expects 11 = 7 + 3 + 1. The Silver/quarantine logic was checked against the sample CSVs in
+local open-source Spark only; not yet run on Databricks.

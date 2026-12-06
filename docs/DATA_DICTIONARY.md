@@ -9,6 +9,25 @@
 - intentionally invalid examples: duplicate order, unknown customer, invalid date, negative quantity
 
 ## Silver
+### silver_orders — one accepted row per order_id
+Orders that pass every check below. Feeds `gold_fact_sales`.
+
+### silver_orders_quarantine — rejected and duplicate orders
+Raw order columns (strings) plus `reason_codes` (ARRAY<STRING>), `ingested_at`, `quarantined_at`.
+The Python pipeline writes the same rows to a CSV (`order_id`, `reason_codes` joined by `;`,
+`source_row` as JSON). Reason codes:
+| Code | Rule |
+|---|---|
+| missing_order_id / missing_customer_id / missing_product_id | Key is empty |
+| unknown_customer_id | customer_id not in customers |
+| unknown_product_id | product_id not in products |
+| invalid_order_date | order_date is not an ISO date |
+| quantity_not_integer / quantity_must_be_positive | quantity is an integer > 0 |
+| unit_price_not_numeric / unit_price_must_not_be_negative | unit_price is a number >= 0 |
+| duplicate_order_id | Later copy of an order_id already seen (first copy is checked) |
+
+Reconciliation: raw orders = accepted + rejected + duplicates.
+
 ### silver_customers — one row per customer_id
 | Column | Type | Notes |
 |---|---|---|
